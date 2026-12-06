@@ -10,8 +10,9 @@ import DirectorDesk from "./components/DirectorDesk";
 import Rundown from "./components/Rundown";
 import FactsPanel from "./components/FactsPanel";
 import Handover from "./components/Handover";
+import JointDesk from "./components/JointDesk";
 
-type Tab = "rundown" | "producer" | "reporter" | "host" | "director" | "facts" | "handover";
+type Tab = "rundown" | "joint" | "producer" | "reporter" | "host" | "director" | "facts" | "handover";
 
 interface Toast {
   id: number;
@@ -28,6 +29,7 @@ const ROLE_TABS: Record<string, Tab[]> = {
 
 const TAB_LABEL: Record<Tab, string> = {
   rundown: "串联单",
+  joint: "联播协同",
   producer: "制片编排",
   reporter: "记者稿件",
   host: "主持提纲",
@@ -64,7 +66,8 @@ export default function App() {
         if (cancelled) return;
         setState(s);
         const first = ROLE_TABS[s.user.role];
-        setTab(first ? first[0] : "rundown");
+        // 联播协同专用账号（主台协同/地方导播）登录后直接进入协同台
+        setTab(s.user.id.startsWith("j") ? "joint" : first ? first[0] : "rundown");
       })
       .catch((e: ApiError) => {
         if (cancelled) return;
@@ -136,7 +139,7 @@ export default function App() {
     );
   }
 
-  const tabs: Tab[] = ["rundown", ...(ROLE_TABS[state.user.role] ?? []), "facts", "handover"];
+  const tabs: Tab[] = ["rundown", "joint", ...(ROLE_TABS[state.user.role] ?? []), "facts", "handover"];
 
   return (
     <div className="app">
@@ -183,6 +186,7 @@ export default function App() {
 
       <main className="content">
         {tab === "rundown" && <Rundown state={state} />}
+        {tab === "joint" && <JointDesk run={run} />}
         {tab === "producer" && <ProducerDesk state={state} run={run} />}
         {tab === "reporter" && <ReporterDesk state={state} run={run} />}
         {tab === "host" && <HostDesk state={state} run={run} />}

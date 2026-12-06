@@ -2,7 +2,7 @@
 FROM node:22-alpine AS webbuild
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json* ./
-RUN npm install --no-audit --no-fund
+RUN npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
 COPY frontend/ ./
 RUN npm run build
 
@@ -12,7 +12,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     NEWSROOM_DB=/data/newsroom.db
 WORKDIR /app
 COPY backend/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 COPY backend/app ./app
 COPY --from=webbuild /backend/static ./static
 RUN mkdir -p /data

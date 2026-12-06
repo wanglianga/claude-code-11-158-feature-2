@@ -1,0 +1,19 @@
+# Docker 构建上下文排除项：容器内自行安装依赖与构建前端
+frontend/node_modules/
+frontend/dist/
+frontend/smoke-render.tsx
+backend/.venv/
+backend/data/
+backend/static/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+backend/.pytest_cache/
+.git/
+.gitignore
+*.db
+*.db-wal
+*.db-shm
+*.log
+npm-debug.log*
+.DS_Store

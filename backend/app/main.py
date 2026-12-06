@@ -25,12 +25,14 @@ from .serialize import (
     current_airing, load_segments, planned_segments, readiness, schedule_rows,
     segment_view,
 )
+from .joint import init_joint_db, register_joint
 
 
 def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         init_db()
+        init_joint_db()
         yield
 
     app = FastAPI(
@@ -963,6 +965,11 @@ def create_app() -> FastAPI:
 
         return StreamingResponse(iter([TONE_WAV]), media_type="audio/wav",
                                  headers={"Content-Disposition": f'inline; filename="{sid}.wav"'})
+
+    # ---------------------------------------------------------------- joint
+    # 主台 + 两地方台联播协同（窗口/替换单/切源模拟/双策略回接/缺播守卫）。
+    # 必须在 SPA 兜底路由之前注册。
+    register_joint(app)
 
     # ---------------------------------------------------------------- static
     static_dir = os.path.join(os.path.dirname(__file__), "..", "static")
